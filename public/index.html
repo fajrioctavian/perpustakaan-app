@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Perpustakaan</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500;600&family=Figtree:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #EDF0F5;
+            --panel: #fff;
+            --ink: #1D2433;
+            --mute: #5C667A;
+            --line: #CDD3DF;
+            --wood: #8B6B4A;
+            --accent: #2F4B7C;
+            --ok: #2F7A5B;
+            --warn: #B4572A;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px)
+        }
+
+        @media (prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #141A26;
+                --panel: #1D2535;
+                --ink: #E7EAF2;
+                --mute: #9AA4B8;
+                --line: #324058;
+                --wood: #A98760;
+                --accent: #8FB0E8;
+                --ok: #5CC49A;
+                --warn: #E48A5A;
+                color-scheme: dark
+            }
+        }
+
+        :root[data-theme="dark"] {
+            --bg: #141A26;
+            --panel: #1D2535;
+            --ink: #E7EAF2;
+            --mute: #9AA4B8;
+            --line: #324058;
+            --wood: #A98760;
+            --accent: #8FB0E8;
+            --ok: #5CC49A;
+            --warn: #E48A5A;
+            color-scheme: dark
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 400 16px/1.5 Figtree, system-ui, sans-serif
+        }
+
+        .wrap {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 28px 18px 48px
+        }
+
+        h1 {
+            font: 600 clamp(2rem, 6vw, 3.2rem)/1.05 Newsreader, Georgia, serif;
+            margin: 0 0 6px;
+            letter-spacing: -.01em
+        }
+
+        .sub {
+            color: var(--mute);
+            margin: 0 0 22px;
+            max-width: 52ch
+        }
+
+        .bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 22px
+        }
+
+        input,
+        select,
+        button {
+            font: inherit;
+            color: inherit
+        }
+
+        input[type=search],
+        input[type=text],
+        select {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 10px 12px;
+            min-width: 0
+        }
+
+        input[type=search] {
+            flex: 1 1 220px
+        }
+
+        .chip {
+            background: transparent;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 7px 14px;
+            cursor: pointer
+        }
+
+        .chip[aria-pressed=true] {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--bg)
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 2px
+        }
+
+        .main {
+            display: grid;
+            grid-template-columns: 1fr 310px;
+            gap: 26px;
+            align-items: start
+        }
+
+        @media(max-width:820px) {
+            .main {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .shelf {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            padding: 0 10px;
+            border-bottom: 12px solid var(--wood);
+            margin-bottom: 22px;
+            min-height: 60px
+        }
+
+        .spine {
+            all: unset;
+            box-sizing: border-box;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 3px 3px 1px 1px;
+            color: #fff;
+            font: 600 13px/1.1 Newsreader, Georgia, serif;
+            writing-mode: vertical-rl;
+            padding: 10px 0;
+            overflow: hidden;
+            border-left: 3px solid rgba(255, 255, 255, .25);
+            transition: transform .15s
+        }
+
+        .spine span {
+            max-height: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .spine:hover,
+        .spine[aria-pressed=true] {
+            transform: translateY(-10px)
+        }
+
+        .spine[aria-pressed=true] {
+            outline: 3px solid var(--accent);
+            outline-offset: 2px
+        }
+
+        .spine.out {
+            opacity: .4
+        }
+
+        .spine:focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 2px
+        }
+
+        .empty {
+            color: var(--mute);
+            padding: 30px 0
+        }
+
+        aside {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 20px;
+            position: sticky;
+            top: 16px
+        }
+
+        aside h2 {
+            font: 600 1.5rem/1.15 Newsreader, Georgia, serif;
+            margin: 0 0 4px
+        }
+
+        .meta {
+            color: var(--mute);
+            margin: 0 0 14px
+        }
+
+        .status {
+            display: inline-block;
+            font-weight: 600;
+            margin-bottom: 14px
+        }
+
+        .status.ok {
+            color: var(--ok)
+        }
+
+        .status.no {
+            color: var(--warn)
+        }
+
+        .btn {
+            background: var(--accent);
+            color: var(--bg);
+            border: 0;
+            border-radius: 8px;
+            padding: 10px 16px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%
+        }
+
+        .btn.alt {
+            background: transparent;
+            color: var(--ink);
+            border: 1px solid var(--line)
+        }
+
+        .btn+.btn {
+            margin-top: 8px
+        }
+
+        details {
+            margin-top: 26px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 14px 18px
+        }
+
+        summary {
+            cursor: pointer;
+            font-weight: 600
+        }
+
+        form.add {
+            display: grid;
+            gap: 10px;
+            margin-top: 14px
+        }
+
+        .count {
+            color: var(--mute);
+            margin: 0 0 14px
+        }
+
+        @media (prefers-reduced-motion:reduce) {
+            .spine {
+                transition: none
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <h1>Perpustakaan</h1>
+        <p class="sub">Cari buku, lihat apakah tersedia, lalu pinjam. Pilih satu punggung buku di rak untuk melihat
+            detailnya.</p>
+        <div class="bar">
+            <input type="search" id="q" placeholder="Cari judul atau penulis" aria-label="Cari judul atau penulis">
+            <div id="chips" role="group" aria-label="Filter kategori"></div>
+        </div>
+        <div class="main">
+            <section>
+                <p class="count" id="count" aria-live="polite"></p>
+                <div id="shelves"></div>
+                <details>
+                    <summary>Tambah buku baru</summary>
+                    <form class="add" id="addForm">
+                        <input type="text" id="fTitle" placeholder="Judul buku" required aria-label="Judul buku">
+                        <input type="text" id="fAuthor" placeholder="Nama penulis" required aria-label="Nama penulis">
+                        <select id="fCat" aria-label="Kategori"></select>
+                        <button class="btn" type="submit">Tambah buku</button>
+                    </form>
+                </details>
+            </section>
+            <aside id="detail" aria-live="polite"></aside>
+        </div>
+    </div>
+    <script>
+        var CATS = { "Pengembangan Diri": "#2F4B7C", "Novel": "#7A4B8F", "Sejarah": "#2F7A5B", "Lainnya": "#8A6D2F" };
+        var KEY = "perpustakaan-v1";
+        var seed = [
+            ["Laskar Pelangi", "Andrea Hirata", "Novel"], ["Bumi Manusia", "Pramoedya Ananta Toer", "Novel"],
+            ["Negeri 5 Menara", "A. Fuadi", "Novel"], ["Laut Bercerita", "Leila S. Chudori", "Novel"],
+            ["Cantik Itu Luka", "Eka Kurniawan", "Novel"], ["Pulang", "Tere Liye", "Novel"],
+            ["Ronggeng Dukuh Paruk", "Ahmad Tohari", "Novel"], ["Supernova: Ksatria, Puteri, dan Bintang Jatuh", "Dee Lestari", "Novel"],
+            ["Filosofi Teras", "Henry Manampiring", "Pengembangan Diri"], ["Atomic Habits", "James Clear", "Pengembangan Diri"],
+            ["Sapiens", "Yuval Noah Harari", "Sejarah"], ["Sejarah Indonesia Modern", "M.C. Ricklefs", "Sejarah"]
+        ].map(function (b, i) { return { id: i + 1, title: b[0], author: b[1], cat: b[2], due: null } });
+        var books = [], q = "", cat = "Semua", sel = null;
+        function load() { try { var s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null } catch (e) { return null } }
+        function save() { try { localStorage.setItem(KEY, JSON.stringify(books)) } catch (e) { } }
+        function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] }) }
+        function fmt(t) { return new Date(t).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) }
+        function filtered() { var s = q.toLowerCase(); return books.filter(function (b) { return (cat === "Semua" || b.cat === cat) && (b.title + " " + b.author).toLowerCase().indexOf(s) > -1 }) }
+        function chips() {
+            var h = "";["Semua"].concat(Object.keys(CATS)).forEach(function (c) { h += '<button class="chip" data-c="' + esc(c) + '" aria-pressed="' + (c === cat) + '">' + esc(c) + '</button> ' });
+            document.getElementById("chips").innerHTML = h;
+            document.getElementById("fCat").innerHTML = Object.keys(CATS).map(function (c) { return "<option>" + c + "</option>" }).join("")
+        }
+        function shelves() {
+            var list = filtered(), el = document.getElementById("shelves");
+            document.getElementById("count").textContent = list.length + " dari " + books.length + " buku, " + books.filter(function (b) { return b.due }).length + " sedang dipinjam";
+            if (!list.length) { el.innerHTML = '<p class="empty">Tidak ada buku yang cocok. Ubah kata kunci atau pilih kategori lain.</p>'; return }
+            var per = Math.max(4, Math.floor((el.clientWidth - 20) / 56)), h = "";
+            for (var i = 0; i < list.length; i += per) {
+                h += '<div class="shelf">';
+                list.slice(i, i + per).forEach(function (b) {
+                    var w = 38 + (b.id * 7) % 17, ht = 150 + (b.id * 29) % 60;
+                    h += '<button class="spine' + (b.due ? " out" : "") + '" data-id="' + b.id + '" aria-pressed="' + (sel === b.id) + '" aria-label="' + esc(b.title) + ', ' + esc(b.author) + (b.due ? ", sedang dipinjam" : "") + '" style="width:' + w + 'px;height:' + ht + 'px;background:' + CATS[b.cat] + '"><span>' + esc(b.title) + '</span></button>'
+                });
+                h += '</div>'
+            }
+            el.innerHTML = h
+        }
+        function detail() {
+            var el = document.getElementById("detail"), b = books.filter(function (x) { return x.id === sel })[0];
+            if (!b) { el.innerHTML = '<h2>Pilih sebuah buku</h2><p class="meta">Detail dan tombol pinjam akan muncul di sini.</p>'; return }
+            el.innerHTML = '<h2>' + esc(b.title) + '</h2><p class="meta">' + esc(b.author) + '<br>Kategori: ' + esc(b.cat) + '</p>' +
+                (b.due ? '<span class="status no">Dipinjam, kembali sebelum ' + fmt(b.due) + '</span><button class="btn" data-a="return">Kembalikan buku</button>' :
+                    '<span class="status ok">Tersedia</span><button class="btn" data-a="borrow">Pinjam buku (7 hari)</button>') +
+                '<button class="btn alt" data-a="del">Hapus dari katalog</button>'
+        }
+        function api(u, m, b) { return fetch(u, { method: m || "GET", headers: { "Content-Type": "application/json" }, body: b ? JSON.stringify(b) : undefined }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }) }
+        function refresh() { return api("/api/buku").then(function (d) { books = d; all() }).catch(function () { alert("Gagal terhubung ke server") }) }
+        function all() { shelves(); detail() }
+        document.getElementById("q").addEventListener("input", function (e) { q = e.target.value; shelves() });
+        document.getElementById("chips").addEventListener("click", function (e) { var c = e.target.getAttribute("data-c"); if (!c) return; cat = c; chips(); shelves() });
+        document.getElementById("shelves").addEventListener("click", function (e) { var s = e.target.closest(".spine"); if (!s) return; sel = +s.getAttribute("data-id"); all() });
+        document.getElementById("detail").addEventListener("click", function (e) {
+            var a = e.target.getAttribute("data-a"); if (!a) return;
+            var b = books.filter(function (x) { return x.id === sel })[0]; if (!b) return;
+            var p;
+            if (a === "borrow") p = api("/api/buku/" + b.id + "/pinjam", "POST");
+            if (a === "return") p = api("/api/buku/" + b.id + "/kembali", "POST");
+            if (a === "del") { if (!confirm("Hapus \u201c" + b.title + "\u201d dari katalog?")) return; p = api("/api/buku/" + b.id, "DELETE").then(function () { sel = null }) }
+            p.then(refresh).catch(function () { alert("Aksi gagal") })
+        });
+        document.getElementById("addForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            var t = document.getElementById("fTitle"), a = document.getElementById("fAuthor"), c = document.getElementById("fCat");
+            api("/api/buku", "POST", { judul: t.value.trim(), penulis: a.value.trim(), kategori: c.value }).then(function (r) {
+                sel = r.id; t.value = ""; a.value = ""; cat = "Semua"; chips(); return refresh()
+            }).catch(function () { alert("Gagal menambah buku") })
+        });
+        window.addEventListener("resize", shelves);
+        chips(); refresh();
+    </script>
+</body>
+
+</html>
